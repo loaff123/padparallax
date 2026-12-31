@@ -1,6 +1,6 @@
 # PadParallax
 
-[简体中文](#简体中文)
+[Open PadParallax](https://loaff123.github.io/padparallax/) · [简体中文](#简体中文)
 
 Two KiCad position exports of the same 14 markers disagree by a reflection and a change of origin. PadParallax recovers both without reading the designators. It also shows when several alignments or pairings explain the same data.
 
