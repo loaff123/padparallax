@@ -1,0 +1,12 @@
+1366 default passes 24 violations [] incomplete contrast nodes 2 min computed 13.83
+1366 alternate passes 24 violations [] incomplete contrast nodes 2 min computed 13.83
+1366 lang passes 24 violations [] incomplete contrast nodes 2 min computed 13.83
+1366 help passes 12 violations [] incomplete contrast nodes 2 min computed 6.18
+1366 edit passes 14 violations [] incomplete contrast nodes 2 min computed 6.18
+1366 open passes 17 violations [] incomplete contrast nodes 2 min computed 6.18
+320 default passes 25 violations [] incomplete contrast nodes 53 min computed 6.71
+320 alternate passes 25 violations [] incomplete contrast nodes 53 min computed 6.71
+320 lang passes 25 violations [] incomplete contrast nodes 53 min computed 6.71
+320 help passes 12 violations [] incomplete contrast nodes 3 min computed 6.18
+320 edit passes 14 violations [] incomplete contrast nodes 3 min computed 6.18
+320 open passes 18 violations [] incomplete contrast nodes 1 min computed 13.83

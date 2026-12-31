@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#152339">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self' data:">
+<title>PadParallax · Placement alignment</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+<header><div class="wrap">
+ <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke-width="3.3"><rect x="3" y="3" width="22" height="22" rx="5" stroke="#7ce9d5"/><rect x="11" y="11" width="22" height="22" rx="5" stroke="#ffc76c"/><circle cx="18" cy="18" r="3" fill="white"/></svg>PadParallax</div>
+ <button id="help" data-en="Field guide" data-zh="使用说明">Field guide</button><button id="lang">简体中文</button>
+</div></header>
+<main class="wrap">
+ <div class="line head">
+  <div><h1 data-en="Placement alignment" data-zh="贴片坐标对齐">Placement alignment</h1><p id="note"></p></div>
+  <div class="actions">
+   <select id="sample" disabled aria-label="Example">
+    <option value="board" data-en="Noisy board" data-zh="含偏差的布局"></option>
+    <option value="kicad" data-en="KiCad exports" data-zh="KiCad 实际导出"></option>
+    <option value="grid" data-en="Symmetric array" data-zh="对称阵列"></option>
+    <option value="custom" disabled data-en="Custom" data-zh="自定义"></option>
+   </select>
+   <button id="edit" class="primary" disabled data-en="Import / edit" data-zh="导入 / 编辑"></button>
+  </div>
+ </div>
+ <p id="error" role="alert"></p>
+ <section id="workspace" hidden>
+  <div id="stats" aria-live="polite"></div>
+  <div class="columns">
+   <section class="map">
+    <div class="line"><h2 data-en="Centroid overlay" data-zh="中心点叠图"></h2><span id="frame"></span></div>
+    <div class="legend"><span data-en="A · aligned" data-zh="A · 对齐后"></span><span data-en="B · reference" data-zh="B · 参照"></span><span data-en="Unpaired here" data-zh="当前未配对"></span></div>
+    <svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aligned points" viewBox="0 0 660 386"></svg>
+    <div class="line bottom"><span id="status"></span><button id="next" data-en="Next uncertain pair →" data-zh="下一组待确认配对 →"></button></div>
+   </section>
+   <section class="controls">
+    <div class="line"><h2 data-en="Alignment" data-zh="对齐方式"></h2><button id="reset" data-en="Reset" data-zh="重置"></button></div>
+    <div class="line"><label for="tol" data-en="Tolerance per axis" data-zh="单轴容差"></label><div><input id="tol" type="number" min="0" max="5000" step="1" required> µm <button id="run" data-en="Apply" data-zh="应用"></button></div></div>
+    <p role="alert" id="issue"></p>
+    <h3 data-en="Matches by orientation" data-zh="各方向的最大配对数"></h3>
+    <div id="frames"></div>
+    <p data-en="Select a winning frame. M flips X before rotation." data-zh="可切换最优方向。M 表示先反转 X 再旋转。"></p>
+    <div class="line"><label for="cell" data-en="Optimal region" data-zh="最优区间"></label><select id="cell"></select></div>
+    <div class="line"><label for="x">ΔX</label><output id="xv" for="x"></output></div>
+    <input id="x" type="range" step="1">
+    <div class="line"><label for="y">ΔY</label><output id="yv" for="y"></output></div>
+    <input id="y" type="range" step="1">
+    <p id="bounds"></p>
+   </section>
+  </div>
+  <section class="inspect">
+   <div class="line"><h2 data-en="Inspect a correspondence" data-zh="检查配对"></h2><div class="actions">
+   <select id="point" aria-label="Point A"></select><span>→</span><select id="partner" aria-label="Point B"></select>
+   </div></div>
+   <div class="zoom">
+    <svg id="micro" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 138" aria-label="Tolerance square" role="img"></svg>
+    <div><p id="detail" role="status"></p><p id="scale"></p><div class="actions" id="choices"></div></div>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="line"><h2 data-en="Pair audit" data-zh="配对核查"></h2><button class="primary" id="csv" data-en="Current pairs ↓ CSV" data-zh="当前配对 ↓ CSV"></button></div>
+   <p data-en="Errors are aligned A minus B in µm. Forced pairs occur in every best matching. Select a row to inspect its alternatives." data-zh="误差为对齐后的 A 减去 B，单位为微米。必选配对存在于每个最优解。选择行号可查看替代配对。"></p>
+   <div class="scroll" tabindex="0" role="region" aria-label="Pair audit"><table id="table"></table></div>
+   <div class="actions downloads"><button id="file" data-en="Input ↓ JSON" data-zh="输入 ↓ JSON"></button><button id="json" data-en="All regions ↓ JSON" data-zh="所有区间 ↓ JSON"></button></div>
+  </section>
+  <footer data-en="Geometry check only. Verify units, board side, designators, rotation and polarity separately. Files stay in this browser." data-zh="仅用于几何核查。须另行确认单位、板面、位号、角度和极性。文件仅在浏览器内处理。"></footer>
+ </section>
+</main>
+<dialog id="guide" aria-labelledby="about">
+ <h2 id="about" data-en="Reading the alignment" data-zh="如何查看对齐结果"></h2>
+ <p data-en="A and B are two lists on the same board side. Row numbers start at 0. The solver tests four counterclockwise rotations with and without reversing X. Then it adds integer shifts in µm. Each point can be used at most once." data-zh="A 和 B 为同一板面的两份坐标表，行号从 0 开始。工具枚举是否反转 X 轴以及四种逆时针旋转方向，再按整数微米平移。每个点最多使用一次。"></p>
+ <p data-en="A match is allowed when both absolute coordinate errors stay within tolerance. Every shift inside a listed region reaches the maximum number of pairs. Regions partition this set and can touch. Arrow keys move each shift by 1 µm." data-zh="每个坐标的绝对误差均在容差内即可配对。所列区间中的每个平移都能达到最多配对数。区间互不重叠，可以相邻。方向键每次移动 1 微米。"></p>
+ <p data-en="Select a B candidate to display one full solution containing it. This may change the frame and shift. Optional pairs can disappear even at the same shift. A geometric match does not establish part identity." data-zh="选择 B 候选点后会展示包含它的一套完整解，方向或平移量可能改变。即使平移不变，可选配对也可能消失。几何匹配无法证明元件身份。"></p>
+ <p data-en="The CSV records the displayed solution. JSON includes the complete best shift set and pair classifications. These files are for review only." data-zh="CSV 记录当前展示的配对。结果 JSON 包含所有最优平移区间和配对分类。仅供审核。"></p>
+ <button data-en="Close" data-zh="关闭"></button>
+</dialog>
+<dialog id="editor" aria-labelledby="editHead">
+ <h2 id="editHead" data-en="Import coordinates" data-zh="导入坐标"></h2>
+ <p data-en="Use one board side. CSV requires millimetres and x,y or PosX,PosY headers. Export KiCad with --units mm. CSV conversion keeps the current tolerance. Files do not identify their units. Keep 1–28 rows per list, within ±1000 mm on a 0.001 mm grid." data-zh="仅限同一板面。CSV 必须使用毫米，列名为 x,y 或 PosX,PosY。KiCad 导出须选 --units mm。转换时沿用当前容差。文件中无单位标识。每表 1 至 28 行，范围 ±1000 毫米，精度为 0.001 毫米。"></p>
+ <label for="a">A · CSV</label><input type="file" id="a" accept=".csv">
+ <label for="b">B · CSV</label><input type="file" id="b" accept=".csv">
+ <button id="convert" data-en="Convert both to JSON" data-zh="将两表转换为 JSON"></button>
+ <p data-en="Or edit the JSON directly. Coordinates and tolerance t (0–5000) are integer micrometres. Recalculate uses this text only." data-zh="也可直接编辑 JSON。坐标与容差 t（0–5000）使用整数微米。重新计算只读取下方文本。"></p>
+ <label for="input">JSON · µm</label><textarea rows="8" id="input" spellcheck="false"></textarea>
+ <label for="load" data-en="Load JSON" data-zh="载入 JSON"></label><input type="file" id="load" accept=".json">
+ <p id="invalid" role="alert"></p>
+ <div class="actions"><button id="apply" class="primary" data-en="Recalculate" data-zh="重新计算"></button><button id="cancel" data-en="Cancel" data-zh="取消"></button></div>
+</dialog>
+</html>

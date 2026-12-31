@@ -1,0 +1,3 @@
+seed 1631052, 533 exhaustive jobs, 261828 nonempty frame-shifts
+1500919 matchings including empty assignments, 533 JS witnesses
+16 damaged reports rejected
